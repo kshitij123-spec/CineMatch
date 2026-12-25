@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090711">
+  <title>Create account | CineMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-art" aria-label="CineMatch introduction">
+      <a class="brand" href="{{ url_for('signup') }}"><span class="brand-mark">C</span> CineMatch</a>
+      <div class="art-copy">
+        <span class="eyebrow">A WORLD OF STORIES</span>
+        <h1>Find films<br><span>that feel yours.</span></h1>
+        <p>Create an account and let your next discovery begin.</p>
+      </div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <span class="art-caption">DISCOVER · EXPLORE · REPEAT</span>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <a class="mobile-brand" href="{{ url_for('signup') }}"><span class="brand-mark">C</span> CineMatch</a>
+        <span class="eyebrow">JOIN CINEMATCH</span>
+        <h2>Create account</h2>
+        <p class="subheading">Sign up to discover your next favourite movie.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}{% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+          {% endfor %}{% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('signup') }}" class="auth-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" required maxlength="80">
+
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+            <button class="toggle-password" type="button" data-target="password" aria-label="Show password">Show</button>
+          </div>
+
+          <label for="confirm_password">Confirm password</label>
+          <div class="password-wrap">
+            <input id="confirm_password" name="confirm_password" type="password" placeholder="Enter password again" autocomplete="new-password" minlength="8" required>
+            <button class="toggle-password" type="button" data-target="confirm_password" aria-label="Show password">Show</button>
+          </div>
+          <button class="submit-btn" type="submit">Create account <span>→</span></button>
+        </form>
+        <p class="switch-auth">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+        <p class="secure-note">Passwords are securely hashed before storage.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('.toggle-password').forEach(button => {
+      button.addEventListener('click', () => {
+        const field = document.getElementById(button.dataset.target);
+        const show = field.type === 'password';
+        field.type = show ? 'text' : 'password';
+        button.textContent = show ? 'Hide' : 'Show';
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+    });
+  </script>
+</body>
+</html>

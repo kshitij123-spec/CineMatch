@@ -1,0 +1,485 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ==========================================
+   1. GLOBAL SETTINGS
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #090a10;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ==========================================
+   2. NAVIGATION BAR
+========================================== */
+
+.navbar {
+    height: 80px;
+    padding: 0 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #20212b;
+    background: #090a10;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #b9bac7;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #a78bfa;
+}
+
+.nav-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #a78bfa;
+}
+
+/* ==========================================
+   3. HERO SECTION
+========================================== */
+
+.hero {
+    min-height: 510px;
+    padding: 100px 10%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: radial-gradient(
+        circle at 80% 40%,
+        #35205e 0%,
+        #171426 35%,
+        #090a10 75%
+    );
+    overflow: hidden;
+}
+
+.eyebrow {
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(42px, 5vw, 65px);
+    line-height: 1.12;
+    font-weight: 800;
+}
+
+.hero h1 span {
+    color: #a78bfa;
+}
+
+.description {
+    color: #aaaabd;
+    max-width: 470px;
+    line-height: 1.8;
+    margin: 22px 0 30px;
+}
+
+.explore-btn {
+    display: inline-block;
+    padding: 15px 25px;
+    border-radius: 7px;
+    background: #8b5cf6;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.explore-btn:hover {
+    background: #a78bfa;
+    transform: translateY(-3px);
+}
+
+/* ==========================================
+   4. HERO DECORATION
+========================================== */
+
+.hero-decoration {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    display: grid;
+    place-items: center;
+}
+
+.circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid #a78bfa55;
+}
+
+.circle-one {
+    width: 270px;
+    height: 270px;
+}
+
+.circle-two {
+    width: 200px;
+    height: 200px;
+    background: #8b5cf622;
+    box-shadow: 0 0 90px #8b5cf655;
+}
+
+.cinema-text {
+    position: relative;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   5. DISCOVER SECTION
+========================================== */
+
+.discover {
+    padding: 75px 10%;
+}
+
+.section-heading h2 {
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+
+/* ==========================================
+   6. SEARCH BOX
+========================================== */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #151620;
+    border: 1px solid #292a38;
+    padding: 17px 20px;
+    border-radius: 9px;
+    margin-bottom: 35px;
+}
+
+.search-box span {
+    font-size: 25px;
+    color: #a78bfa;
+}
+
+.search-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 15px;
+}
+
+.search-box input::placeholder {
+    color: #77788a;
+}
+
+/* ==========================================
+   7. MOVIE GRID
+========================================== */
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+/* ==========================================
+   8. MOVIE CARDS
+========================================== */
+
+.movie-card {
+    background: #14151e;
+    border: 1px solid #242531;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.movie-card:hover {
+    transform: translateY(-7px);
+    border-color: #8b5cf6;
+}
+
+/* ==========================================
+   9. MOVIE POSTER IMAGE FIX
+========================================== */
+
+.poster {
+    position: relative;
+    overflow: hidden;
+    height: 260px;
+    background: linear-gradient(
+        135deg,
+        #33204e,
+        #151a32
+    );
+}
+
+/* Complete poster without cropping */
+
+.poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    z-index: 1;
+}
+
+/* Fallback when poster is unavailable */
+
+.poster-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        135deg,
+        #33204e,
+        #151a32
+    );
+}
+
+.poster-icon {
+    font-size: 65px;
+    color: #c4a7ff;
+}
+
+/* Movie release year */
+
+.poster-year {
+    position: absolute;
+    z-index: 2;
+    bottom: 12px;
+    right: 15px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    font-size: 12px;
+}
+
+/* Poster hover effect */
+
+.movie-card img {
+    transition: transform 0.3s ease;
+}
+
+.movie-card:hover img {
+    transform: scale(1.04);
+}
+
+/* ==========================================
+   10. MOVIE INFORMATION
+========================================== */
+
+.movie-info {
+    padding: 20px;
+}
+
+.movie-info h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.movie-info p {
+    color: #999aab;
+    font-size: 12px;
+}
+
+/* ==========================================
+   11. SEARCH MESSAGE
+========================================== */
+
+#searchMessage {
+    margin-top: 20px;
+    color: #a78bfa;
+    text-align: center;
+}
+
+/* ==========================================
+   12. FOOTER
+========================================== */
+
+footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid #252530;
+    color: #999aab;
+}
+
+footer h2 {
+    color: #a78bfa;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+footer p {
+    margin: 8px;
+    font-size: 12px;
+}
+
+/* ==========================================
+   13. TABLET RESPONSIVENESS
+========================================== */
+
+@media (max-width: 750px) {
+
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-label,
+    .hero-decoration {
+        display: none;
+    }
+
+    .hero {
+        padding: 75px 7%;
+    }
+
+    .discover {
+        padding: 50px 7%;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================
+   14. MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 450px) {
+
+    .movie-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+    }
+
+    .navbar {
+        height: 70px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .nav-links {
+        gap: 10px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+}
+
+/* ==========================================
+   15. ML RECOMMENDATION SECTION
+========================================== */
+
+.recommendation-section {
+    padding: 75px 10%;
+    scroll-margin-top: 30px;
+}
+
+.recommendation-section .section-heading {
+    margin-bottom: 25px;
+}
+
+.recommendation-section .section-heading h2 {
+    font-size: 32px;
+    color: #ffffff;
+}
+
+.recommend-btn {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 11px 15px;
+    border: 1px solid #8b5cf6;
+    border-radius: 7px;
+    background: transparent;
+    color: #c4a7ff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.recommend-btn:hover {
+    background: #8b5cf6;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.recommend-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#recommendationMessage {
+    margin-top: 25px;
+    color: #a78bfa;
+    text-align: center;
+    font-size: 14px;
+}
+
+@media (max-width: 750px) {
+    .recommendation-section {
+        padding: 50px 7%;
+    }
+}

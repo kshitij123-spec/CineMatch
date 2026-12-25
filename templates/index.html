@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CineMatch | Discover Movies</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">CINE<span>MATCH</span></div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="#discover">Discover</a>
+        <a href="#movies">Movies</a>
+        <a href="#recommendations">Recommendations</a>
+    </div>
+
+    <div class="nav-label">MOVIE DISCOVERY</div>
+
+</nav>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <p class="eyebrow">YOUR PERSONAL CINEMA</p>
+
+        <h1>
+            Discover Movies<br>
+            <span>You'll Love.</span>
+        </h1>
+
+        <p class="description">
+            Find your next favourite movie with intelligent
+            recommendations powered by machine learning.
+        </p>
+
+        <a href="#discover" class="explore-btn">
+            Explore Movies →
+        </a>
+
+    </div>
+
+    <div class="hero-decoration">
+
+        <div class="circle circle-one"></div>
+        <div class="circle circle-two"></div>
+
+        <span class="cinema-text">
+            CINEMA<br>REIMAGINED
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- DISCOVER MOVIES SECTION -->
+
+<section class="discover" id="discover">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="eyebrow">FIND YOUR NEXT WATCH</p>
+
+            <h2>Explore Movies</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH BOX -->
+
+    <div class="search-box">
+
+        <span>⌕</span>
+
+        <input
+            type="text"
+            id="movieSearch"
+            placeholder="Search your favourite movie..."
+            autocomplete="off"
+        >
+
+    </div>
+
+
+    <!-- MOVIE GRID -->
+
+    <div class="movie-grid" id="movies">
+
+        {% for movie in movies %}
+
+        <div class="movie-card" data-movie-id="{{ movie.id }}">
+
+            <div class="poster">
+
+                <img
+                    src="{{ url_for('movie_poster', movie_id=movie.id) }}"
+                    alt="{{ movie.title }} poster"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                >
+
+                <div class="poster-placeholder"
+                     style="display:none">
+
+                    <span class="poster-icon">✦</span>
+
+                </div>
+
+                <span class="poster-year">
+                    {{ movie.year }}
+                </span>
+
+            </div>
+
+
+            <div class="movie-info">
+
+                <h3>{{ movie.title }}</h3>
+
+                <p>{{ movie.genre }}</p>
+
+                <!-- ML RECOMMENDATION BUTTON -->
+
+                <button
+                    class="recommend-btn"
+                    data-movie-id="{{ movie.id }}"
+                    data-movie-title="{{ movie.title }}"
+                    type="button">
+
+                    Find Similar Movies →
+
+                </button>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <p id="searchMessage"></p>
+
+</section>
+
+
+<!-- MACHINE LEARNING RECOMMENDATION SECTION -->
+
+<section class="recommendation-section" id="recommendations">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                POWERED BY MACHINE LEARNING
+            </p>
+
+            <h2 id="recommendationTitle">
+                Recommended Movies
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECOMMENDATION RESULTS -->
+
+    <div class="movie-grid" id="recommendationGrid">
+
+    </div>
+
+
+    <!-- LOADING / RESULT MESSAGE -->
+
+    <p id="recommendationMessage">
+        Select any movie and click Find Similar Movies to discover recommendations.
+    </p>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <h2>CINEMATCH</h2>
+
+    <p>Discover. Explore. Experience Cinema.</p>
+
+    <p>© 2026 CineMatch. All rights reserved.</p>
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

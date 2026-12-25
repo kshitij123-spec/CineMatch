@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090711">
+  <title>Login | CineMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-art" aria-label="CineMatch introduction">
+      <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark">C</span> CineMatch</a>
+      <div class="art-copy">
+        <span class="eyebrow">YOUR NEXT FAVOURITE FILM</span>
+        <h1>Every movie night<br><span>starts here.</span></h1>
+        <p>Discover films picked around your taste.</p>
+      </div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <span class="art-caption">DISCOVER · EXPLORE · REPEAT</span>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <a class="mobile-brand" href="{{ url_for('login') }}"><span class="brand-mark">C</span> CineMatch</a>
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>Sign in</h2>
+        <p class="subheading">Enter your details to continue your movie journey.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}{% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+          {% endfor %}{% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+
+          <div class="password-label"><label for="password">Password</label></div>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button class="toggle-password" type="button" data-target="password" aria-label="Show password">Show</button>
+          </div>
+          <button class="submit-btn" type="submit">Sign in <span>→</span></button>
+        </form>
+        <p class="switch-auth">New to CineMatch? <a href="{{ url_for('signup') }}">Create an account</a></p>
+        <p class="secure-note">Your account details are protected.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('.toggle-password').forEach(button => {
+      button.addEventListener('click', () => {
+        const field = document.getElementById(button.dataset.target);
+        const show = field.type === 'password';
+        field.type = show ? 'text' : 'password';
+        button.textContent = show ? 'Hide' : 'Show';
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+    });
+  </script>
+</body>
+</html>
