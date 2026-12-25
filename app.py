@@ -104,16 +104,12 @@ def login_required(view_function):
 
         if not session.get("user_id"):
 
-            if request.path.startswith(
-                ("/search", "/recommend", "/poster")
-            ):
+            if request.path.startswith(("/search", "/recommend")):
                 return jsonify({
                     "error": "Please log in to continue."
                 }), 401
 
-            return redirect(
-                url_for("login", next=request.path)
-            )
+            return redirect(url_for("login", next=request.path))
 
         return view_function(*args, **kwargs)
 
@@ -141,10 +137,6 @@ SIMILARITY_FILE = BASE_DIR / "similarity.pkl"
 # 6. HTTP SESSION
 # ==========================================
 
-# Separate name is important:
-# Flask session is used for login.
-# http_session is used for TMDB requests.
-
 http_session = requests.Session()
 
 retry_strategy = Retry(
@@ -170,7 +162,6 @@ http_session.headers.update({
 # ==========================================
 
 poster_cache = {}
-
 poster_lock = threading.Lock()
 
 
@@ -194,7 +185,6 @@ def normalize_title(title):
 def get_genres(genre_data):
 
     try:
-
         genres = json.loads(genre_data)
 
         return " / ".join(
@@ -202,7 +192,6 @@ def get_genres(genre_data):
         )
 
     except (TypeError, ValueError, KeyError):
-
         return "Unknown"
 
 
@@ -213,6 +202,7 @@ def get_genres(genre_data):
 def tmdb_request(endpoint, params=None):
 
     if not TMDB_API_KEY:
+        print("TMDB API KEY MISSING")
         return None
 
     request_params = {
@@ -230,26 +220,24 @@ def tmdb_request(endpoint, params=None):
             timeout=(5, 15)
         )
 
-        if response.status_code == 401:
-            print("TMDB authentication failed. Check API key.")
+        if response.status_code != 200:
+            print(
+                "TMDB ERROR:",
+                response.status_code,
+                response.text[:300]
+            )
             return None
-
-        if response.status_code == 429:
-            print("TMDB API rate limit reached.")
-            return None
-
-        response.raise_for_status()
 
         return response.json()
 
     except requests.RequestException as error:
 
-        print("TMDB request error:", error)
+        print("TMDB REQUEST ERROR:", error)
         return None
 
     except (ValueError, TypeError) as error:
 
-        print("Invalid TMDB response:", error)
+        print("TMDB RESPONSE ERROR:", error)
         return None
 
 
@@ -319,8 +307,6 @@ def search_movie_poster(title, year):
         ):
             exact_matches.append(result)
 
-    # Prefer exact title and year match
-
     for result in exact_matches:
 
         release_date = result.get("release_date", "")
@@ -332,21 +318,13 @@ def search_movie_poster(title, year):
             and str(year).isdigit()
             and result_year == str(year)
         ):
-
-            print("Poster found using title and year:", title)
-
             return IMAGE_BASE_URL + poster_path
-
-    # Fallback to exact title match
 
     for result in exact_matches:
 
         poster_path = result.get("poster_path")
 
         if poster_path:
-
-            print("Poster found using title:", title)
-
             return IMAGE_BASE_URL + poster_path
 
     return ""
@@ -361,7 +339,6 @@ def get_movie_poster(movie_id, title="", year=""):
     movie_id = int(movie_id)
 
     with poster_lock:
-
         if movie_id in poster_cache:
             return poster_cache[movie_id]
 
@@ -404,10 +381,7 @@ def get_movie_poster(movie_id, title="", year=""):
 # ==========================================
 
 if not CSV_FILE.exists():
-
-    raise FileNotFoundError(
-        f"Dataset not found: {CSV_FILE}"
-    )
+    raise FileNotFoundError(f"Dataset not found: {CSV_FILE}")
 
 df = pd.read_csv(CSV_FILE)
 
@@ -426,17 +400,11 @@ missing_columns = [
 ]
 
 if missing_columns:
-
-    raise ValueError(
-        f"Missing CSV columns: {missing_columns}"
-    )
+    raise ValueError(f"Missing CSV columns: {missing_columns}")
 
 HAS_POSTER_PATH = "poster_path" in df.columns
 
-print(
-    "CSV poster_path column available:",
-    HAS_POSTER_PATH
-)
+print("CSV poster_path column available:", HAS_POSTER_PATH)
 
 
 # ==========================================
@@ -444,7 +412,6 @@ print(
 # ==========================================
 
 movies = []
-
 movie_lookup = {}
 
 for _, row in df.iterrows():
@@ -483,13 +450,8 @@ for _, row in df.iterrows():
 
         poster_path = ""
 
-        if HAS_POSTER_PATH:
-
-            if pd.notna(row["poster_path"]):
-
-                poster_path = str(
-                    row["poster_path"]
-                ).strip()
+        if HAS_POSTER_PATH and pd.notna(row["poster_path"]):
+            poster_path = str(row["poster_path"]).strip()
 
         movie = {
             "id": movie_id,
@@ -502,13 +464,10 @@ for _, row in df.iterrows():
         }
 
         movies.append(movie)
-
         movie_lookup[movie_id] = movie
 
     except (ValueError, TypeError) as error:
-
         print("Skipping invalid movie:", error)
-
 
 print("Total movies loaded:", len(movies))
 
@@ -518,30 +477,19 @@ print("Total movies loaded:", len(movies))
 # ==========================================
 
 movie_list = None
-
 similarity = None
-
 model_movie_ids = None
-
 model_index = {}
-
 movie_id_column = None
-
 MODEL_LOADED = False
 
 try:
 
     if not MOVIE_LIST_FILE.exists():
-
-        raise FileNotFoundError(
-            f"Movie list not found: {MOVIE_LIST_FILE}"
-        )
+        raise FileNotFoundError(f"Movie list not found: {MOVIE_LIST_FILE}")
 
     if not SIMILARITY_FILE.exists():
-
-        raise FileNotFoundError(
-            f"Similarity file not found: {SIMILARITY_FILE}"
-        )
+        raise FileNotFoundError(f"Similarity file not found: {SIMILARITY_FILE}")
 
     with open(MOVIE_LIST_FILE, "rb") as file:
         movie_list = pickle.load(file)
@@ -555,19 +503,14 @@ try:
     print("\n========== ML MODEL DIAGNOSTICS ==========")
 
     print("Movie list columns:", movie_list.columns.tolist())
-
     print("Total model rows:", len(movie_list))
 
     if "movie_id" in movie_list.columns:
         movie_id_column = "movie_id"
-
     elif "id" in movie_list.columns:
         movie_id_column = "id"
-
     else:
-        raise ValueError(
-            "Movie list must contain movie_id or id column."
-        )
+        raise ValueError("Movie list must contain movie_id or id column.")
 
     model_movie_ids = pd.to_numeric(
         movie_list[movie_id_column],
@@ -575,54 +518,35 @@ try:
     )
 
     if model_movie_ids.isna().any():
-
-        raise ValueError(
-            "Invalid movie IDs found in movie_list.pkl"
-        )
+        raise ValueError("Invalid movie IDs found in movie_list.pkl")
 
     model_movie_ids = model_movie_ids.astype(int)
 
-    duplicate_mask = model_movie_ids.duplicated(
-        keep=False
-    )
+    duplicate_mask = model_movie_ids.duplicated(keep=False)
 
     print("Unique movie IDs:", model_movie_ids.nunique())
-
     print("Duplicate rows:", int(duplicate_mask.sum()))
 
     if duplicate_mask.any():
-
         print("\nDuplicate movie entries:")
-
         print(
-            movie_list.loc[
-                duplicate_mask
-            ].head(20).to_string(index=False)
+            movie_list.loc[duplicate_mask]
+            .head(20)
+            .to_string(index=False)
         )
-
     else:
-
         print("No duplicate movie IDs found.")
 
     similarity = np.asarray(similarity)
 
     if similarity.ndim != 2:
-
-        raise ValueError(
-            "Similarity matrix must be two-dimensional."
-        )
+        raise ValueError("Similarity matrix must be two-dimensional.")
 
     if (
         similarity.shape[0] != len(movie_list)
         or similarity.shape[1] != len(movie_list)
     ):
-
-        raise ValueError(
-            "Movie list and similarity matrix dimensions do not match."
-        )
-
-    # Keep first occurrence of each ID.
-    # Do not modify the original notebook or pickle files.
+        raise ValueError("Movie list and similarity matrix dimensions do not match.")
 
     model_index = {}
 
@@ -633,7 +557,7 @@ try:
         if movie_id not in model_index:
             model_index[movie_id] = index
 
-    print("\nUnique movie IDs mapped:", len(model_index))
+    print("Unique movie IDs mapped:", len(model_index))
 
     print(
         "Duplicate entries skipped:",
@@ -642,23 +566,14 @@ try:
 
     MODEL_LOADED = True
 
-    print("\nMachine Learning model loaded successfully!")
-
+    print("Machine Learning model loaded successfully!")
     print("Model movies:", len(movie_list))
-
     print("Similarity matrix shape:", similarity.shape)
-
-    print("==========================================\n")
-
+    print("==========================================")
 
 except Exception as error:
 
-    print("\nML MODEL LOADING FAILED:", error)
-
-    print(
-        "Movie search will continue, "
-        "but recommendations are unavailable."
-    )
+    print("ML MODEL LOADING FAILED:", error)
 
     movie_list = None
     similarity = None
@@ -681,12 +596,7 @@ def signup():
     if request.method == "POST":
 
         if not valid_csrf_token():
-
-            flash(
-                "Your session expired. Please try again.",
-                "error"
-            )
-
+            flash("Your session expired. Please try again.", "error")
             return redirect(url_for("signup"))
 
         name = request.form.get("name", "").strip()
@@ -695,29 +605,18 @@ def signup():
         confirm_password = request.form.get("confirm_password", "")
 
         if not name or not email or not password or not confirm_password:
-
             flash("Please fill in all fields.", "error")
 
         elif len(name) > 80:
-
             flash("Name must be 80 characters or fewer.", "error")
 
-        elif not re.fullmatch(
-            r"[^\s@]+@[^\s@]+\.[^\s@]+",
-            email
-        ):
-
+        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
             flash("Please enter a valid email address.", "error")
 
         elif len(password) < 8:
-
-            flash(
-                "Password must contain at least 8 characters.",
-                "error"
-            )
+            flash("Password must contain at least 8 characters.", "error")
 
         elif password != confirm_password:
-
             flash("Passwords do not match.", "error")
 
         else:
@@ -728,8 +627,7 @@ def signup():
 
                     cursor = connection.execute(
                         """
-                        INSERT INTO users
-                        (name, email, password_hash)
+                        INSERT INTO users (name, email, password_hash)
                         VALUES (?, ?, ?)
                         """,
                         (
@@ -742,7 +640,6 @@ def signup():
                     user_id = cursor.lastrowid
 
                 session.clear()
-
                 session.permanent = True
                 session["user_id"] = user_id
                 session["user_name"] = name
@@ -753,11 +650,7 @@ def signup():
                 return redirect(url_for("home"))
 
             except sqlite3.IntegrityError:
-
-                flash(
-                    "An account with this email already exists. Please log in.",
-                    "error"
-                )
+                flash("An account with this email already exists. Please log in.", "error")
 
     return render_template(
         "signup.html",
@@ -778,24 +671,14 @@ def login():
     if request.method == "POST":
 
         if not valid_csrf_token():
-
-            flash(
-                "Your session expired. Please try again.",
-                "error"
-            )
-
+            flash("Your session expired. Please try again.", "error")
             return redirect(url_for("login"))
 
         email = request.form.get("email", "").strip().lower()
-
         password = request.form.get("password", "")
 
         if not email or not password:
-
-            flash(
-                "Please enter your email and password.",
-                "error"
-            )
+            flash("Please enter your email and password.", "error")
 
         else:
 
@@ -810,13 +693,9 @@ def login():
                     (email,)
                 ).fetchone()
 
-            if user and check_password_hash(
-                user["password_hash"],
-                password
-            ):
+            if user and check_password_hash(user["password_hash"], password):
 
                 session.clear()
-
                 session.permanent = True
 
                 session["user_id"] = user["id"]
@@ -844,11 +723,7 @@ def login():
 def logout():
 
     if not valid_csrf_token():
-
-        return (
-            "Invalid security token. Please refresh the page and try again.",
-            400
-        )
+        return "Invalid security token. Please refresh the page.", 400
 
     session.clear()
 
@@ -870,31 +745,38 @@ def home():
 
 
 # ==========================================
-# 21. LAZY LOAD POSTER API
+# 21. PUBLIC POSTER ROUTE
 # ==========================================
 
+# No login_required here.
+# Browser image requests can load posters directly.
+
 @app.route("/poster/<int:movie_id>")
-@login_required
 def movie_poster(movie_id):
 
     movie = movie_lookup.get(movie_id)
 
     if not movie:
-        return "", 404
+        return "Movie not found", 404
 
-    poster_url = get_movie_poster(
-        movie_id,
-        movie["title"],
-        movie["year"]
-    )
+    try:
 
-    if not poster_url:
-        return "", 404
+        poster_url = get_movie_poster(
+            movie_id,
+            movie["title"],
+            movie["year"]
+        )
 
-    return redirect(
-        poster_url,
-        code=302
-    )
+        if not poster_url:
+            return "Poster not found", 404
+
+        return redirect(poster_url, code=302)
+
+    except Exception as error:
+
+        print(f"Poster Error for {movie_id}: {error}")
+
+        return "Unable to load poster", 500
 
 
 # ==========================================
@@ -905,29 +787,19 @@ def movie_poster(movie_id):
 @login_required
 def search():
 
-    query = request.args.get(
-        "q",
-        ""
-    ).strip().lower()
+    query = request.args.get("q", "").strip().lower()
 
     if not query:
         return jsonify([])
 
     results = [
-
         movie.copy()
-
         for movie in movies
-
         if query in movie["title"].lower()
-
     ][:30]
 
     for movie in results:
-
-        movie["poster_url"] = (
-            f"/poster/{movie['id']}"
-        )
+        movie["poster_url"] = f"/poster/{movie['id']}"
 
     return jsonify(results)
 
@@ -941,13 +813,11 @@ def search():
 def recommend(movie_id):
 
     if not MODEL_LOADED:
-
         return jsonify({
             "error": "Machine Learning model is not loaded."
         }), 503
 
     if movie_id not in model_index:
-
         return jsonify({
             "error": "Selected movie is not available in the ML model."
         }), 404
@@ -956,9 +826,7 @@ def recommend(movie_id):
 
     distances = similarity[movie_position]
 
-    sorted_indices = np.argsort(
-        distances
-    )[::-1]
+    sorted_indices = np.argsort(distances)[::-1]
 
     recommendations = []
 
@@ -968,9 +836,7 @@ def recommend(movie_id):
 
         index = int(index)
 
-        recommended_id = int(
-            model_movie_ids.iloc[index]
-        )
+        recommended_id = int(model_movie_ids.iloc[index])
 
         if recommended_id in seen_movie_ids:
             continue
@@ -1002,7 +868,38 @@ def recommend(movie_id):
 
 
 # ==========================================
-# 24. HEALTH CHECK
+# 24. POSTER DIAGNOSTIC ROUTE
+# ==========================================
+
+@app.route("/poster-check/<int:movie_id>")
+def poster_check(movie_id):
+
+    movie = movie_lookup.get(movie_id)
+
+    if not movie:
+        return jsonify({
+            "success": False,
+            "error": "Movie not found in dataset"
+        }), 404
+
+    poster_url = get_movie_poster(
+        movie_id,
+        movie["title"],
+        movie["year"]
+    )
+
+    return jsonify({
+        "success": bool(poster_url),
+        "movie": movie["title"],
+        "movie_id": movie_id,
+        "tmdb_api_configured": bool(TMDB_API_KEY),
+        "poster_url": poster_url or None,
+        "cached": movie_id in poster_cache
+    })
+
+
+# ==========================================
+# 25. HEALTH CHECK
 # ==========================================
 
 @app.route("/health")
@@ -1038,37 +935,20 @@ def health():
 
 
 # ==========================================
-# 25. START APPLICATION
+# 26. START APPLICATION
 # ==========================================
 
 if __name__ == "__main__":
 
     print("\n================================")
-
     print("CINEMATCH MOVIE RECOMMENDER")
-
     print("================================")
 
     print("Dataset movies:", len(movies))
-
-    print(
-        "TMDB API configured:",
-        bool(TMDB_API_KEY)
-    )
-
-    print(
-        "CSV poster_path available:",
-        HAS_POSTER_PATH
-    )
-
+    print("TMDB API configured:", bool(TMDB_API_KEY))
+    print("CSV poster_path available:", HAS_POSTER_PATH)
     print("ML model loaded:", MODEL_LOADED)
-
-    print("Poster loading: Lazy Loading Enabled")
-
-    print("Poster source: TMDB API + Optional CSV path")
-
-    print("Server: http://127.0.0.1:5000")
-
+    print("Poster loading: TMDB API")
     print("Authentication: Email + Password enabled")
 
     app.run(
